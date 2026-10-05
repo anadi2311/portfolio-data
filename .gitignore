@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.DS_Store
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+clickhouse/data/
+kafka-data/
+redpanda-data/
+superset/
+__pycache__/
+.venv/
