@@ -3,7 +3,7 @@
 ```text
 docs/NEON.md          ← what must be true on Neon before anything runs
      ↓
-.debezium/            ← how Debezium reads the publication (connector JSON)
+debezium/             ← how Debezium reads the publication (connector JSON)
      ↓
 compose/              ← starts Kafka + Debezium + ClickHouse + Superset together
      ↓
