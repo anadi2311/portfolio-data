@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: fct_lesson_engagement
+    description: >
+      One row per lessonSlug. finish_rate = finishes / starts.
+      Starts and finishes are distinct visitors (ledger PKs). Reviewed metric for author charts.
+    columns:
+      - name: lesson_slug
+        description: Lesson path slug (matches Portfolio lessonSlug).
+        tests:
+          - unique
+          - not_null
+      - name: starts
+        description: Count of first opens (lesson_start rows).
+        tests:
+          - not_null
+      - name: finishes
+        description: Count of first correct Checks (lesson_finish rows).
+        tests:
+          - not_null
+      - name: finish_rate
+        description: finishes / starts; null when starts = 0.
+      - name: claps
+        description: Count of lesson_reaction rows.
+      - name: highlights
+        description: Count of highlight rows for the lesson.

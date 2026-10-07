@@ -1,0 +1,31 @@
+{
+  "name": "portfolio-neon",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "tasks.max": "1",
+
+    "database.hostname": "${CDC_HOST}",
+    "database.port": "${CDC_PORT}",
+    "database.user": "${CDC_USER}",
+    "database.password": "${CDC_PASSWORD}",
+    "database.dbname": "${CDC_DBNAME}",
+    "database.sslmode": "require",
+
+    "plugin.name": "pgoutput",
+    "publication.name": "${CDC_PUBLICATION}",
+    "publication.autocreate.mode": "disabled",
+    "slot.name": "${CDC_SLOT_NAME}",
+
+    "topic.prefix": "portfolio",
+    "table.include.list": "public.lesson_start,public.lesson_finish,public.lesson_reaction,public.lesson_visit,public.highlight",
+    "snapshot.mode": "initial",
+
+    "tombstones.on.delete": "false",
+    "decimal.handling.mode": "string",
+    "time.precision.mode": "connect",
+    "binary.handling.mode": "base64",
+
+    "heartbeat.interval.ms": "10000",
+    "slot.drop.on.stop": "false"
+  }
+}

@@ -1,15 +1,29 @@
+# Secrets and local env (never commit)
 .env
 .env.*
 !.env.example
 *.pem
 *.key
+**/credentials*.json
+**/service-account*.json
+
+# Local / generated
 .DS_Store
+__pycache__/
+*.pyc
+.venv/
+.venv-dbt/
+.venv*/
 dbt/target/
 dbt/logs/
 dbt/dbt_packages/
+dbt/profiles.yml
+dbt/.user.yml
+airflow/logs/
 clickhouse/data/
 kafka-data/
 redpanda-data/
-superset/
-__pycache__/
-.venv/
+
+# Superset runtime cache only — keep Dockerfile / config / sql in git
+superset/__pycache__/
+superset/.cache/
