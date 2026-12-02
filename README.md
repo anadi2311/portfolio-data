@@ -1,50 +1,52 @@
 # portfolio-data
 
-Analytics specimen for the Learn portfolio product.
+Analytics and change data capture (CDC) specimen for [https://anadi.space](https://anadi.space).
 
-**Product ledger** lives in the Portfolio Next.js app (Neon Postgres).  
-**This repo** follows that ledger via CDC and builds author analytics.
+**Product ledger** lives in the `Portfolio` Next.js app (Neon Postgres).  
+**This repo** reads that ledger's write-ahead log (WAL) via CDC and builds author analytics locally with Docker Compose without adding double-writes to the web app.
 
 ```text
-Neon (WAL) → Debezium → Kafka/Redpanda → ClickHouse → dbt → Apache Superset
-                                                      ↑
-                                         Airflow (hourly, pausable; stop when idle)
+Neon (WAL) -> Debezium -> Kafka/Redpanda -> ClickHouse -> dbt -> Apache Superset
+                                                       ^
+                                          Airflow (hourly, pausable; stop when idle)
 ```
 
-**Classroom:** Portfolio lesson `/learn/engineering/data-and-databases` (specimen CDC + runners + Superset / query craft). This README is the operator map only.
+## Companion lessons on `anadi.space`
+
+- [Chapter 8: Data, databases, and pipelines](https://anadi.space/learn/engineering/data-and-databases) (Postgres + Redis vs ClickHouse, CDC, Debezium, Redpanda, dbt marts)
+- [Chapter 9: Orchestration and BI](https://anadi.space/learn/engineering/data-orchestration-and-bi) (Airflow DAG `portfolio_dbt_hourly`, Apache Superset, facts/dimensions, chart craft)
 
 ## Layout
 
 | Path | Job |
 |------|-----|
-| `compose/` | Docker Compose lab (Redpanda + Connect + ClickHouse + Airflow + Superset) |
+| `compose/` | Local Docker Compose lab (Redpanda + Connect + ClickHouse + Airflow + Superset) |
 | `airflow/` | Dockerfile + DAG `portfolio_dbt_hourly` |
 | `superset/` | Dockerfile + config + SQL Lab starters |
 | `debezium/` | Postgres connector config |
 | `clickhouse/init/` | Raw tables + Kafka ingest SQL |
-| `dbt/` | SQL models: raw → staging → marts |
+| `dbt/` | SQL models: raw -> staging -> marts |
 | `scripts/` | Smoke, register, apply DDL, `run-dbt.sh`, `bootstrap-superset.sh` |
 
-## Secrets
+## Secrets (your own Neon database)
 
-Copy `.env.example` → `.env`. Set `DATABASE_CDC_URL` (Neon **direct**, no `-pooler`).  
-Set `AIRFLOW_FERNET_KEY` for Airflow and `SUPERSET_SECRET_KEY` for Superset. ClickHouse lab password must match `clickhouse/users.d/`. Do not commit `.env`.
+Copy `.env.example` to `.env`. Set `DATABASE_CDC_URL` to your own Neon **direct** connection string (no `-pooler` suffix).  
+Set `AIRFLOW_FERNET_KEY` for Airflow and `SUPERSET_SECRET_KEY` for Superset. ClickHouse lab password must match `clickhouse/users.d/`. Never commit `.env`.
 
-## Status / prove
+## Lab stages & verification (local Docker Desktop)
 
-| Stage | Prove |
-|-------|--------|
-| 3 Compose | `scripts/smoke-compose.sh` |
-| 4 Connector → raw | `apply-clickhouse-ddl.sh` + `register-connector.sh` + `smoke-cdc.sh` |
-| 5 dbt marts | `scripts/run-dbt.sh run` / `test`, or Airflow tasks |
-| 6 Airflow runner | http://localhost:8088 — DAG starts **paused**; Unpause → Trigger → Pause; **stop when idle** |
-| 7 Superset BI | http://localhost:8089 — `bootstrap-superset.sh` → chart `marts.fct_lesson_engagement` |
-| Later | public-repo Actions for `dbt test` (not local CH); Helm / Argo |
+| Stage | Verification |
+|-------|--------------|
+| Compose network | `scripts/smoke-compose.sh` |
+| Connector -> raw | `apply-clickhouse-ddl.sh` + `register-connector.sh` + `smoke-cdc.sh` |
+| dbt marts | `scripts/run-dbt.sh run` and `scripts/run-dbt.sh test` |
+| Airflow runner | Local UI at `http://localhost:8088` (DAG starts **paused**; Unpause -> Trigger -> Pause; stop when idle) |
+| Superset BI | Local UI at `http://localhost:8089` (`bootstrap-superset.sh` -> chart `marts.fct_lesson_engagement`) |
 
-## Quick start
+## Quick start (on your machine)
 
 ```bash
-cp -n .env.example .env   # then set DATABASE_CDC_URL + AIRFLOW_FERNET_KEY + SUPERSET_SECRET_KEY
+cp -n .env.example .env   # set DATABASE_CDC_URL + AIRFLOW_FERNET_KEY + SUPERSET_SECRET_KEY
 cd compose && docker compose --env-file ../.env up -d
 ../scripts/smoke-compose.sh
 ../scripts/apply-clickhouse-ddl.sh
@@ -52,8 +54,8 @@ cd compose && docker compose --env-file ../.env up -d
 ../scripts/smoke-cdc.sh
 ../scripts/run-dbt.sh run
 ../scripts/run-dbt.sh test
-# Optional runner: http://localhost:8088 (defaults airflow / airflow)
-# BI: http://localhost:8089 (defaults admin / admin)
+# Local Airflow UI: http://localhost:8088 (defaults airflow / airflow)
+# Local Superset UI: http://localhost:8089 (defaults admin / admin)
 ../scripts/bootstrap-superset.sh
 # Free RAM after marts exist:
 # docker compose --env-file ../.env stop airflow-webserver airflow-scheduler airflow-postgres
