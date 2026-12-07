@@ -42,6 +42,9 @@ x-airflow-common: &airflow-common
     - lab
 
 services:
+  # Every published port binds to 127.0.0.1: the lab is reachable from this machine only.
+  # Kafka Connect (8083) returns connector configs, including the Neon password, to anyone
+  # who can reach it, and the UIs below use lab passwords. Never publish them on 0.0.0.0.
   redpanda:
     image: docker.redpanda.com/redpandadata/redpanda:v24.2.4
     container_name: portfolio-redpanda
@@ -59,10 +62,10 @@ services:
       - --smp 1
       - --default-log-level=warn
     ports:
-      - "19092:19092" # Kafka API (host tools / rpk)
-      - "18081:18081" # Schema Registry
-      - "18082:18082" # HTTP Proxy
-      - "9644:9644"   # Admin API
+      - "127.0.0.1:19092:19092" # Kafka API (host tools / rpk)
+      - "127.0.0.1:18081:18081" # Schema Registry
+      - "127.0.0.1:18082:18082" # HTTP Proxy
+      - "127.0.0.1:9644:9644"   # Admin API
     volumes:
       - redpanda_data:/var/lib/redpanda/data
     healthcheck:
@@ -81,7 +84,7 @@ services:
       redpanda:
         condition: service_healthy
     ports:
-      - "8083:8083" # Kafka Connect REST (register connectors later)
+      - "127.0.0.1:8083:8083" # Kafka Connect REST (register connectors later)
     environment:
       BOOTSTRAP_SERVERS: redpanda:9092
       GROUP_ID: portfolio-connect
@@ -109,8 +112,8 @@ services:
     image: clickhouse/clickhouse-server:24.8
     container_name: portfolio-clickhouse
     ports:
-      - "8123:8123" # HTTP
-      - "9000:9000" # Native
+      - "127.0.0.1:8123:8123" # HTTP
+      - "127.0.0.1:9000:9000" # Native
     volumes:
       - clickhouse_data:/var/lib/clickhouse
       # SQL/sh here runs once on first boot.
@@ -178,7 +181,7 @@ services:
     container_name: portfolio-airflow-web
     command: webserver
     ports:
-      - "8088:8080"
+      - "127.0.0.1:8088:8080"
     healthcheck:
       test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
       interval: 15s
@@ -250,7 +253,7 @@ services:
     container_name: portfolio-superset
     command: ["/app/docker-init.sh"]
     ports:
-      - "8089:8088"
+      - "127.0.0.1:8089:8088"
     environment:
       SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY:-portfolio-lab-superset-change-me}
       SUPERSET_CONFIG_PATH: /app/pythonpath/superset_config.py
