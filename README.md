@@ -101,3 +101,7 @@ To report a vulnerability, email [anadi.pandharkar5@gmail.com](mailto:anadi.pand
 |---|---|
 | [portfolio](https://github.com/anadi2311/portfolio) | The Next.js app and all 28 lessons |
 | [portfolio-infra](https://github.com/anadi2311/portfolio-infra) | Terraform, Helm and Grafana dashboards, kept as teaching material |
+
+## License
+
+[MIT](LICENSE)
